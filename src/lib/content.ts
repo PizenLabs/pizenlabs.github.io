@@ -41,10 +41,10 @@ export const PROJECTS: Project[] = [
   },
   {
     name: 'ohgo',
-    href: 'https://pizenlabs.dev/ohgo-agent/',
+    href: 'https://ohgo.pizenlabs.dev/',
     summary:
       'OHGO enforces structural execution boundaries across your codebase. Models are untrusted proposal engines — the runtime controls tool admission, capability policy, and state verification.',
-    meta: 'Live at pizenlabs.dev/ohgo-agent',
+    meta: 'Live at ohgo.pizenlabs.dev',
     kind: 'Open source',
   },
 ];

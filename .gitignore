@@ -21,3 +21,6 @@ dist-ssr
 .vite
 .pnp
 .pnp.js
+
+# ohgo runtime state
+.ohgo/
