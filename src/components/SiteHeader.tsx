@@ -1,164 +1,179 @@
-import { useEffect, useState } from 'react';
-import { Github } from '@/lib/icons';
-import { GITHUB_URL, NAV_LINKS } from '@/lib/content';
+import { useEffect, useRef, useState } from 'react';
+import { Github, Menu, X } from '@/lib/icons';
+import {
+  ARTICLES_PATH,
+  CHAPTERS,
+  CONTACT_EMAIL,
+  GITHUB_URL,
+} from '@/lib/content';
+import { useActiveChapter } from '@/lib/useActiveChapter';
 import { usePath } from '@/lib/router';
+import BrandMark from '@/components/BrandMark';
 import ThemeToggle from '@/components/ThemeToggle';
 
 /**
- * Scrollspy for the home page's section links.
+ * Masthead and navigation.
  *
- * One IntersectionObserver watches the anchored sections and reports the one
- * crossing the viewport's middle band (rootMargin pinches the root to a thin
- * horizontal strip). Only site-absolute `/#id` links participate, and only
- * while the home route is mounted — everywhere else the links navigate away,
- * so there is nothing to highlight. The active link gets `aria-current` plus
- * full-strength text; the rest stay dimmed.
+ * The header is an editorial running head rather than a conventional centered
+ * navbar: the mark and wordmark sit left, the active chapter sits beside a
+ * hairline, and utilities stay right. On wide screens a fixed chapter rail
+ * lives in the outer right margin; below that width the same contents open as
+ * a full-height index panel from the "Contents" control.
  */
-function useScrollSpy(enabled: boolean) {
-  const [active, setActive] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!enabled || typeof IntersectionObserver === 'undefined') {
-      setActive(null);
-      return;
-    }
-
-    const sections = NAV_LINKS.filter((link) => link.href.startsWith('/#'))
-      .map((link) => document.getElementById(link.href.slice(2)))
-      .filter((el): el is HTMLElement => el !== null);
-    if (sections.length === 0) return;
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const id = entry.target.id;
-          setActive((current) => (current === `/#${id}` ? current : `/#${id}`));
-        }
-      },
-      { rootMargin: '-45% 0px -50% 0px', threshold: 0 }
-    );
-
-    sections.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [enabled]);
-
-  return active;
-}
-
-/**
- * Tracks whether the page has scrolled past a threshold.
- *
- * The listener is passive and rAF-coalesced, and the result is a boolean that
- * flips a handful of times per session — so the only React work is the two or
- * three actual state changes. The visual result is opacity transitions on an
- * already-composited header, with `backdrop-filter` only enabled once scrolling
- * has actually started.
- */
-function useScrolled(threshold = 8) {
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    let frame = 0;
-    let current = window.scrollY > threshold;
-
-    const check = () => {
-      frame = 0;
-      const next = window.scrollY > threshold;
-      if (next === current) return;
-      current = next;
-      setScrolled(next);
-    };
-
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(check);
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [threshold]);
-
-  return scrolled;
-}
-
 export default function SiteHeader() {
-  const scrolled = useScrolled();
   const path = usePath();
-  const active = useScrollSpy(path === '/');
+  const isHome = path === '/';
+  const activeId = useActiveChapter(isHome);
+  const activeChapter = CHAPTERS.find((chapter) => chapter.id === activeId) ?? CHAPTERS[0];
+
+  const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // Close the contents panel whenever the route changes.
+  useEffect(() => {
+    setOpen(false);
+  }, [path]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const panel = panelRef.current;
+    const focusables = () =>
+      Array.from(
+        panel?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? []
+      );
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        toggleRef.current?.focus();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const current = document.activeElement;
+      if (event.shiftKey && current === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && current === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    focusables()[0]?.focus();
+
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
+  const runningLabel = isHome
+    ? activeChapter.label
+    : path === ARTICLES_PATH
+      ? 'Field notes'
+      : 'Field notes / Article';
 
   return (
-    <header
-      className="fixed inset-x-0 top-0 z-50 transition-colors duration-300"
-      style={{
-        height: 'var(--header-h)',
-        background: scrolled ? 'var(--header-bg)' : 'transparent',
-        borderBottom: `1px solid ${scrolled ? 'var(--line)' : 'transparent'}`,
-        // Only pay for the blur once the page has moved. At the top of the page
-        // the header is transparent, so there is nothing to blur.
-        backdropFilter: scrolled ? 'blur(12px)' : undefined,
-        WebkitBackdropFilter: scrolled ? 'blur(12px)' : undefined,
-      }}
-    >
-      <div className="container-x flex h-full items-center justify-between gap-6">
-        <a
-          href="/"
-          className="group flex items-center gap-2.5 rounded"
-          aria-label="PizenLabs — home"
-        >
-          <span className="flex h-7 w-7 items-center justify-center rounded-md border border-ink-400/70 bg-ink-600/60 transition-colors duration-300 group-hover:border-forest-400/50">
-            <img
-              src="/pizenlabs.svg"
-              alt=""
-              width={14}
-              height={14}
-              decoding="async"
-              className="brand-mark h-3.5 w-3.5"
-              aria-hidden="true"
-            />
-          </span>
-          <span className="font-sans text-[0.9375rem] font-medium tracking-tight text-bone-50">
-            PizenLabs
-          </span>
-        </a>
-
-        <nav aria-label="Primary" className="flex items-center gap-2">
-          {/* Section links are secondary: they collapse before the GitHub
-              action does, so the primary CTA is never pushed off-screen. */}
-          <ul className="hidden items-center lg:flex">
-            {NAV_LINKS.map((link) => {
-              const isActive = active !== null && active === link.href;
-              return (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    aria-current={isActive ? 'location' : undefined}
-                    className={`link-underline rounded px-3 py-2 text-[0.8125rem] transition-colors duration-200 hover:text-bone-50 ${
-                      isActive ? 'text-bone-50' : 'text-bone-400'
-                    }`}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-
-          <ThemeToggle />
-
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="btn btn-ghost h-9 !px-3.5"
-          >
-            <Github className="h-3.5 w-3.5" aria-hidden="true" />
-            GitHub
+    <>
+      <header className="site-header">
+        <div className="shell site-header-inner">
+          <a href="/" className="brand" aria-label="PizenLabs — home">
+            <BrandMark className="brand-mark" />
+            <span className="brand-name">PizenLabs</span>
           </a>
+
+          <span className="running-head" aria-hidden="true">
+            {isHome && <span className="running-head-num">{activeChapter.index}</span>}
+            <span>{runningLabel}</span>
+          </span>
+
+          <nav aria-label="Primary" className="header-actions">
+            <a href={ARTICLES_PATH} className="header-link header-link--notes">
+              Field notes
+            </a>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="header-link header-link--github"
+            >
+              <Github aria-hidden="true" />
+              GitHub
+            </a>
+            <ThemeToggle />
+            <button
+              ref={toggleRef}
+              type="button"
+              className="contents-toggle"
+              aria-expanded={open}
+              aria-controls="site-contents"
+              onClick={() => setOpen((value) => !value)}
+            >
+              {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+              <span>Contents</span>
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      {open && (
+        <div id="site-contents" ref={panelRef} className="contents-panel">
+          <div className="shell contents-panel-inner">
+            <nav aria-label="Chapters">
+              <div className="contents-list">
+                {CHAPTERS.map((chapter) => (
+                  <a
+                    key={chapter.id}
+                    href={`/#${chapter.id}`}
+                    className="contents-link"
+                    onClick={() => setOpen(false)}
+                  >
+                    <span className="contents-num">{chapter.index}</span>
+                    <span className="contents-label">{chapter.label}</span>
+                  </a>
+                ))}
+              </div>
+            </nav>
+            <div className="contents-utility">
+              <a href={ARTICLES_PATH} onClick={() => setOpen(false)}>
+                Field notes
+              </a>
+              <a href={GITHUB_URL} target="_blank" rel="noreferrer noopener">
+                GitHub ↗
+              </a>
+              <a href={`mailto:${CONTACT_EMAIL}`}>Email the lab</a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isHome && (
+        <nav className="chapter-rail" aria-label="Chapters">
+          {CHAPTERS.map((chapter) => {
+            const current = chapter.id === activeId;
+            return (
+              <a
+                key={chapter.id}
+                href={`/#${chapter.id}`}
+                className="rail-item"
+                aria-current={current ? 'true' : undefined}
+              >
+                <span className="rail-label">{chapter.short}</span>
+                <span className="rail-tick" aria-hidden="true" />
+              </a>
+            );
+          })}
         </nav>
-      </div>
-    </header>
+      )}
+    </>
   );
 }

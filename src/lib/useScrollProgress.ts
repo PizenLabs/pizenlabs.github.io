@@ -9,7 +9,7 @@ import { useEffect } from 'react';
  * The bar itself animates with `transform: scaleX()`, so the write is a
  * compositor commit — no layout, no paint.
  */
-export function useScrollProgress(selector = '.progress-bar') {
+export function useScrollProgress(selector = '.progress-line') {
   useEffect(() => {
     const bar = document.querySelector<HTMLElement>(selector);
     if (!bar) return;

@@ -3,37 +3,18 @@ import { useEffect, useState } from 'react';
 /**
  * Motion modes for the whole site.
  *
- * `full`  — everything moves: the tape of digits scrolls, the backdrop
- *            drifts, the dial's arc turns, sections reveal as they scroll
- *            into view, and the page parallaxes.
- * `calm`  — the visitor's system asked for less motion. The entrance
- *            motion is skipped: nothing slides, fades or parallaxes into
- *            place, the halo stills and the planet's turn slows to a
- *            drift. The slow ambient layer (pi drift, planet turn,
- *            backdrop, blink, pulse) keeps moving.
- *
- * Why this exists at all
- * ----------------------
- * The site used to answer `prefers-reduced-motion: reduce` with a blanket
- * `animation-duration: 0.01ms !important` on every element. That froze the
- * WHOLE page: with the OS setting on, the site rendered as a still image —
- * verified in WebKit, zero pixels changed over six seconds. A page with no
- * motion at all reads as broken rather than as "reduced", and the OS switch
- * is a blunt instrument: it silences the harmless ambient layer along with
- * the movement that actually causes trouble.
- *
- * So the OS preference now decides the mode, and the mode decides what
- * moves. There is no toggle: the motion is part of the page, the way the
- * type is, and the one control a visitor has over it is the one the
- * operating system already offers them. The page's own animation — the
- * digits of pi crossing the screen — therefore runs by default, from the
- * first paint.
+ * `full`  — the cover field drifts, the challenge chart draws in, and
+ *            sections reveal as they scroll into view.
+ * `calm`  — the visitor's system asked for less motion. Entrance reveals are
+ *            skipped, the chart is presented complete, and the field canvas
+ *            paints a single static frame. Hover feedback and colour changes
+ *            remain.
  *
  * The mode lives on <html data-motion> rather than in a media query so that
  * CSS, JavaScript and the pre-paint bootstrap all read the same single
  * source of truth. The bootstrap script in index.html writes the attribute
- * before the first paint; this module reads it back rather than
- * re-deriving it, exactly like useTheme does with the `dark` class.
+ * before the first paint; this module reads it back rather than re-deriving
+ * it, exactly like useTheme does with the `dark` class.
  */
 export type MotionMode = 'full' | 'calm';
 
@@ -44,10 +25,9 @@ function isMode(value: string | null): value is MotionMode {
 }
 
 /**
- * Module-level state with a tiny subscriber set, so every component sees the
- * same mode. The theme hook does not need this (it has one consumer); motion
- * has two — the backdrop and the scroll reveal — and two copies of the same
- * state would eventually disagree.
+ * Module-level state with a tiny subscriber set, so every consumer sees the
+ * same mode. Both the cover field and the scroll reveal read it; two copies
+ * of the same state would eventually disagree.
  */
 let current: MotionMode = isMode(document.documentElement.getAttribute('data-motion'))
   ? (document.documentElement.getAttribute('data-motion') as MotionMode)

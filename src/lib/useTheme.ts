@@ -11,8 +11,8 @@ const STORAGE_KEY = 'pizenlabs-theme';
  * override — the media-query form of that tag can only ever follow the OS.
  */
 const THEME_COLOR: Record<Theme, string> = {
-  light: '#f7f9f8',
-  dark: '#0a0e0c',
+  light: '#f3f1e8',
+  dark: '#070e0a',
 };
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';

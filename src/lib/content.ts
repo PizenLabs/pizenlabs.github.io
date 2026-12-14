@@ -4,51 +4,201 @@
  */
 
 export type Project = {
+  slug: 'ohgo' | 'gry' | 'lynx';
   name: string;
   href: string;
-  summary: string;
-  /** Shown as a small meta line under the summary. */
-  meta: string;
+  /** Human-readable destination shown in the meta line. */
+  display: string;
   kind: string;
-  /** Hidden projects stay in the data but render nowhere. */
-  hidden?: boolean;
+  tagline: string;
+  summary: string;
 };
 
 export const PROJECTS: Project[] = [
   {
-    name: 'izen',
-    href: 'https://pizenlabs.github.io/izen314/',
-    summary:
-      'AI amplifies human judgment. The operator stays in control of what the system is allowed to do.',
-    meta: 'Live at pizenlabs.github.io/izen314',
-    kind: 'Applied',
-    hidden: true,
-  },
-  {
-    name: 'gry',
-    href: 'https://github.com/PizenLabs/gry',
-    summary: 'Local-first code intelligence for AI agents.',
-    meta: 'github.com/PizenLabs/gry',
-    kind: 'Open source',
-  },
-  {
-    name: 'lynx',
-    href: 'https://github.com/PizenLabs/lynx',
-    summary:
-      'Symbol-first repository discovery engine for AI-native developer tooling.',
-    meta: 'github.com/PizenLabs/lynx',
-    kind: 'Open source',
-  },
-  {
-    name: 'ohgo',
+    slug: 'ohgo',
+    name: 'OHGO',
     href: 'https://ohgo.pizenlabs.dev/',
+    display: 'ohgo.pizenlabs.dev',
+    kind: 'Agent runtime',
+    tagline: 'Human-controlled agent runtime.',
     summary:
-      'OHGO enforces structural execution boundaries across your codebase. Models are untrusted proposal engines — the runtime controls tool admission, capability policy, and state verification.',
-    meta: 'Live at ohgo.pizenlabs.dev',
-    kind: 'Open source',
+      'An AI agent runtime focused on human agency, safe execution, transparent behavior, flexibility, and efficient operation. Models are untrusted proposal engines; the runtime controls tool admission, capability policy, and state verification.',
+  },
+  {
+    slug: 'gry',
+    name: 'GRY',
+    href: 'https://github.com/PizenLabs/gry',
+    display: 'github.com/PizenLabs/gry',
+    kind: 'Codebase intelligence',
+    tagline: 'Codebase intelligence.',
+    summary:
+      'Symbol-centric discovery, code relationships, and structural understanding. Local-first code intelligence for AI agents and the people who read the code with them.',
+  },
+  {
+    slug: 'lynx',
+    name: 'Lynx',
+    href: 'https://github.com/PizenLabs/lynx',
+    display: 'github.com/PizenLabs/lynx',
+    kind: 'Developer tool',
+    tagline: 'Focused code and repository discovery.',
+    summary:
+      'A focused code and repository discovery tool — symbol-first discovery for AI-native developer tooling.',
   },
 ];
 
+export type Challenge = {
+  index: string;
+  statement: string;
+  detail: string;
+};
+
+export const CHALLENGES: Challenge[] = [
+  {
+    index: '01',
+    statement: 'Convenience can become dependency.',
+    detail: 'When a system removes the effort, it can also remove the understanding.',
+  },
+  {
+    index: '02',
+    statement: 'Automation can reduce understanding.',
+    detail: 'Work hidden from view is work no one can question.',
+  },
+  {
+    index: '03',
+    statement: 'Complexity can hide important behavior.',
+    detail: 'Opacity turns decisions into magic, even when the code is sound.',
+  },
+  {
+    index: '04',
+    statement: 'Powerful systems can take control away.',
+    detail: 'Autonomy without boundaries quietly moves judgment out of human hands.',
+  },
+];
+
+export type PrincipleGlyphKind =
+  | 'growth'
+  | 'legibility'
+  | 'optimization'
+  | 'safety'
+  | 'modular';
+
+export type Principle = {
+  index: string;
+  lead: string;
+  tail: string;
+  statement: string;
+  detail: string;
+  note: string;
+  glyph: PrincipleGlyphKind;
+};
+
+export const PRINCIPLES: Principle[] = [
+  {
+    index: '01',
+    lead: 'Human growth',
+    tail: 'over dependency',
+    statement:
+      'Technology should empower people to become more capable, not make them passive users of increasingly opaque systems.',
+    detail:
+      'We design tools that support reasoning, creativity, learning, and decision-making. AI should be an assistant and collaborator, not an unquestionable authority.',
+    note: 'People should gain capability through technology, not lose the ability to work without it.',
+    glyph: 'growth',
+  },
+  {
+    index: '02',
+    lead: 'Legibility',
+    tail: 'over magic',
+    statement:
+      'Complexity should be understandable, and important behavior should never be hidden behind unnecessary abstraction.',
+    detail:
+      'We value explicit architectures, transparent execution flows, inspectable state, predictable behavior, and meaningful feedback. Understanding is part of the product, not an optional extra.',
+    note: 'We do not reject abstraction or sophisticated technology. We reject unnecessary opacity.',
+    glyph: 'legibility',
+  },
+  {
+    index: '03',
+    lead: 'Purposeful',
+    tail: 'optimization',
+    statement:
+      'Optimization is achieving the best practical outcome with the right resources, capabilities, and complexity.',
+    detail:
+      'We build what is necessary to solve the actual problem, preserve what provides real value, and remove what no longer serves a purpose. We optimize with evidence — never as an end in itself.',
+    note: 'True optimization is knowing what is needed, what is valuable, and what is unnecessary.',
+    glyph: 'optimization',
+  },
+  {
+    index: '04',
+    lead: 'Safety',
+    tail: 'with flexibility',
+    statement:
+      'Safety should enable people to work confidently, not prevent them from working effectively.',
+    detail:
+      'Controls should reflect the actual risks, context, and consequences of an operation. Low-risk work should not inherit friction from high-risk scenarios; consequential actions deserve appropriate safeguards.',
+    note: 'Safety should make useful capabilities trustworthy, not make them unnecessarily inaccessible.',
+    glyph: 'safety',
+  },
+  {
+    index: '05',
+    lead: 'Modular',
+    tail: 'craftsmanship',
+    statement:
+      'Good engineering comes from clear responsibilities, deliberate architecture, and careful implementation.',
+    detail:
+      'We favor small, focused components, well-defined interfaces, composable systems, and reliable integration — while avoiding architectural layers that exist without a meaningful reason.',
+    note: 'Each component should have a clear purpose. Each abstraction should provide value beyond the complexity it introduces.',
+    glyph: 'modular',
+  },
+];
+
+export type FocusArea = {
+  index: string;
+  title: string;
+  description: string;
+  notes: string[];
+};
+
+export const FOCUS_AREAS: FocusArea[] = [
+  {
+    index: '01',
+    title: 'Human-Centered AI & Developer Tools',
+    description:
+      'Tools that help people work more effectively with AI and increasingly complex software systems.',
+    notes: ['Understanding', 'Inspection', 'Collaboration'],
+  },
+  {
+    index: '02',
+    title: 'Intelligent Systems & Human-Controlled Agents',
+    description:
+      'AI systems that combine useful autonomy with transparency, appropriate safety, and meaningful human control.',
+    notes: ['Useful autonomy', 'Transparency', 'Meaningful control'],
+  },
+  {
+    index: '03',
+    title: 'Software Infrastructure & Engineering Systems',
+    description:
+      'Efficient, reliable, composable foundations that make software easier to develop, understand, and operate.',
+    notes: ['Composability', 'Reliability', 'Legibility'],
+  },
+];
+
+export type Chapter = {
+  id: string;
+  index: string;
+  label: string;
+  short: string;
+};
+
+/** Home page chapters, in document order. Shared by navigation and scrollspy. */
+export const CHAPTERS: Chapter[] = [
+  { id: 'cover', index: '00', label: 'Cover', short: 'Cover' },
+  { id: 'challenge', index: '01', label: 'The challenge', short: 'Challenge' },
+  { id: 'philosophy', index: '02', label: 'Philosophy', short: 'Philosophy' },
+  { id: 'direction', index: '03', label: 'Direction', short: 'Direction' },
+  { id: 'work', index: '04', label: 'Work', short: 'Work' },
+  { id: 'people', index: '05', label: 'People', short: 'People' },
+  { id: 'involved', index: '06', label: 'Get involved', short: 'Get involved' },
+];
 
 /**
  * Long-form posts. `body` is a small block union rather than Markdown: the site
@@ -89,7 +239,12 @@ export const ARTICLES: Article[] = [
       {
         type: 'paragraph',
         text:
-          'PizenLabs is a small, independent laboratory. We start from an idea about how people should work with machines, build the system that embodies that idea, and then publish the whole thing.',
+          'PizenLabs is an independent open-source engineering laboratory. We start from an idea about how people should work with machines, build the system that embodies that idea, and then publish the whole thing.',
+      },
+      {
+        type: 'paragraph',
+        text:
+          'PizenLabs was founded by **An Ng** ([GitHub: anxng](https://github.com/anxng)).',
       },
       { type: 'heading', text: 'The idea we keep returning to' },
       {
@@ -106,9 +261,9 @@ export const ARTICLES: Article[] = [
       {
         type: 'list',
         items: [
-          '**izen** — an operator for AI-assisted work. AI amplifies human judgment; the operator stays in control of what the system is allowed to do. [Open it](https://pizenlabs.github.io/izen314/)',
-          '**gry** — local-first code intelligence for AI agents. [Read the source](https://github.com/PizenLabs/gry)',
-          '**lynx** — symbol-first repository discovery for AI-native developer tooling. [Read the source](https://github.com/PizenLabs/lynx)',
+          '**OHGO** — a human-controlled agent runtime. Useful autonomy with transparency, appropriate safety, and meaningful human control. [Open it](https://ohgo.pizenlabs.dev/)',
+          '**gry** — symbol-centric codebase intelligence and structural understanding. [Read the source](https://github.com/PizenLabs/gry)',
+          '**lynx** — focused code and repository discovery for AI-native developer tooling. [Read the source](https://github.com/PizenLabs/lynx)',
         ],
       },
       { type: 'heading', text: 'How we work' },
@@ -175,56 +330,18 @@ export function readingMinutes(article: Article): number {
   return Math.max(1, Math.round(words / 220));
 }
 
-export type Principle = {
-  index: string;
-  icon: 'eye' | 'terminal' | 'branch' | 'arrow';
-  title: string;
-  body: string;
-};
-
-export const PRINCIPLES: Principle[] = [
-  {
-    index: '01',
-    icon: 'eye',
-    title: 'Inspect',
-    body: 'Every claim is checkable against the code. You should never have to take our word for it.',
-  },
-  {
-    index: '02',
-    icon: 'terminal',
-    title: 'Understand',
-    body: 'Understanding is part of the product, not a bonus feature shipped with it.',
-  },
-  {
-    index: '03',
-    icon: 'branch',
-    title: 'Fork freely',
-    body: 'Extend it, remix it, break it. The work exists to be taken apart.',
-  },
-  {
-    index: '04',
-    icon: 'arrow',
-    title: 'Contribute',
-    body: 'Open an issue, send a patch. Small and considered changes are welcome.',
-  },
-];
-
-// Section anchors are written site-absolute so the shared header keeps working
-// on subpages: from /articles, `#work` would resolve to /articles#work.
-export const NAV_LINKS = [
-  { label: 'Philosophy', href: '/#philosophy' },
-  { label: 'Projects', href: '/#work' },
-  { label: 'Principles', href: '/#principles' },
-  { label: 'Contact', href: '/#contact' },
-  { label: 'Articles', href: ARTICLES_PATH },
-];
-
 /** Absolute origin, for canonical and og:url. Matches index.html. */
 export const SITE_ORIGIN = 'https://pizenlabs.github.io';
 export const GITHUB_URL = 'https://github.com/PizenLabs';
-export const BLUESKY_URL = 'https://bsky.app/profile/pizenlabs.bsky.social';
-export const BLUESKY_HANDLE = '@pizenlabs.bsky.social';
+export const BLUESKY_URL = 'https://bsky.app/profile/pizenlabs.dev';
+export const BLUESKY_HANDLE = '@pizenlabs.dev';
 export const LINKEDIN_URL = 'https://www.linkedin.com/company/pizenlabs/about/';
+export const FOUNDER_NAME = 'An Ng';
+export const FOUNDER_GITHUB_HANDLE = 'anxng';
+export const FOUNDER_GITHUB_URL = 'https://github.com/anxng';
 
-/** Direct line to the lab. Rendered as a mailto: in the footer and contact section. */
+/** Direct line to the lab. Rendered as a mailto: and a copy control. */
 export const CONTACT_EMAIL = 'contact@pizenlabs.dev';
+
+/** Full philosophy document, served from public/. */
+export const PHILOSOPHY_DOC = '/philosophy.md';

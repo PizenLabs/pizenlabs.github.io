@@ -12,12 +12,10 @@ function utcNow(): string {
 }
 
 /**
- * The lab's wall clock, in the footer meta row.
- *
- * An instrument readout rather than decoration: it tells a visitor the lab
- * keeps one shared time. Fifteen-second ticks are plenty for minute precision
- * and keep the timer off the critical path — one state change per tick, and
- * the text is tabular so the row never shifts width.
+ * The lab's wall clock, in the footer meta row. An instrument readout rather
+ * than decoration: it tells a visitor the lab keeps one shared time. Fifteen-
+ * second ticks are enough for minute precision and keep the timer off the
+ * critical path; tabular figures keep the row from shifting width.
  */
 export default function LabClock() {
   const [time, setTime] = useState(utcNow);
@@ -33,7 +31,7 @@ export default function LabClock() {
   }, []);
 
   return (
-    <span className="label font-mono tabular-nums text-bone-500" title="Lab time, UTC">
+    <span className="font-mono tabular-nums" title="Lab time, UTC">
       {time} UTC
     </span>
   );

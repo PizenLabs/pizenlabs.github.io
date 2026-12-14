@@ -1,32 +1,21 @@
 import type { ReactNode } from 'react';
-import Backdrop from '@/components/Backdrop';
-import DiagOverlay from '@/components/DiagOverlay';
-import PiDigits from '@/components/PiDigits';
 import SiteFooter from '@/components/SiteFooter';
 import SiteHeader from '@/components/SiteHeader';
 
 /**
- * The frame every route renders inside: skip link, backdrop, scroll progress,
- * header, footer. Only the page body differs between routes, and `id="top"` is
- * here because the footer's back-to-top and the skip link both target it.
- *
- * The tape of digits sits between the backdrop and the content, so the
- * numbers are behind the type rather than over it.
+ * The frame every route renders inside: skip link, ambient ground, scroll
+ * progress line, header, footer. `id="top"` is shared by the footer's
+ * back-to-top control and the skip link's target.
  */
 export default function PageShell({ children }: { children: ReactNode }) {
   return (
-    <div id="top" className="relative flex min-h-screen flex-col text-bone-100">
-      <a
-        href="#main"
-        className="label skip-link sr-only focus:not-sr-only focus:fixed focus:left-6 focus:top-4 focus:z-[70] focus:px-4 focus:py-3"
-      >
+    <div id="top" className="page relative flex min-h-screen flex-col">
+      <a href="#main" className="skip-link">
         Skip to content
       </a>
 
-      <Backdrop />
-      <PiDigits />
-      {/* Scroll progress: compositor-only scaleX driven by useScrollProgress. */}
-      <div className="progress-bar" aria-hidden="true" />
+      <div className="ground" aria-hidden="true" />
+      <div className="progress-line" aria-hidden="true" />
 
       <SiteHeader />
 
@@ -35,7 +24,6 @@ export default function PageShell({ children }: { children: ReactNode }) {
       </main>
 
       <SiteFooter />
-      <DiagOverlay />
     </div>
   );
 }

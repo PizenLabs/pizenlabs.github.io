@@ -4,17 +4,9 @@ import { useTheme } from '@/lib/useTheme';
 /**
  * Header control that swaps the site's token set between light and dark.
  *
- * Exposed as a switch rather than a button with a changing label: with
- * `aria-checked` the state is readable without re-focusing the control, which
- * matters because a button whose accessible name mutates on activation is
- * awkward to announce. The visible icons are decorative — the switch carries
- * the semantics.
- *
- * Both icons stay mounted and cross-fade. Rendering one or the other would
- * remount the node on every toggle, and an icon that appears from nothing reads
- * as a glitch; the scale difference does the same job as a rotation without
- * paying for one. The whole pair collapses to its end state under
- * prefers-reduced-motion via the global override in index.css.
+ * `aria-checked` makes the state readable without re-focusing, so a button
+ * whose accessible name mutates on activation is avoided. Both icons stay
+ * mounted and cross-fade; the switch carries the semantics.
  */
 export default function ThemeToggle() {
   const { theme, toggle } = useTheme();
@@ -27,7 +19,7 @@ export default function ThemeToggle() {
       aria-label="Dark theme"
       title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
       onClick={toggle}
-      className="btn btn-ghost h-9 !w-9 !px-0"
+      className="icon-btn"
     >
       <span className="relative block h-3.5 w-3.5" aria-hidden="true">
         <Sun className="absolute inset-0 h-3.5 w-3.5 scale-100 transition duration-300 ease-out dark:scale-75 dark:opacity-0" />
