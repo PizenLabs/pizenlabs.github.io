@@ -3,7 +3,7 @@ import type { Project } from '@/lib/content';
 /**
  * One diagram per project, built around what the project does:
  *
- *   OHGO — a runtime boundary around a small human core
+ *   ohgo — a runtime boundary around a small human core
  *   GRY  — a graph of symbols and their structural relationships
  *   Lynx — branching repository paths brought into focus
  */
