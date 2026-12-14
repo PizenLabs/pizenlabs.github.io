@@ -13,7 +13,7 @@ import {
   FOUNDER_NAME,
   GITHUB_URL,
   LINKEDIN_URL,
-  PHILOSOPHY_DOC,
+  PHILOSOPHY_PATH,
   PRINCIPLES,
   PROJECTS,
   readingMinutes,
@@ -229,7 +229,7 @@ export default function PizenLabsHome() {
 
           <div className="principles-foot">
             <p className="mono-meta">Full document · Version 1.0</p>
-            <a href={PHILOSOPHY_DOC} className="text-link text-link--up">
+            <a href={PHILOSOPHY_PATH} className="text-link text-link--up">
               Read the full philosophy
               <ArrowUpRight aria-hidden="true" />
             </a>
@@ -517,7 +517,7 @@ export default function PizenLabsHome() {
                   Connect on LinkedIn
                   <ArrowUpRight aria-hidden="true" />
                 </a>
-                <a href={PHILOSOPHY_DOC} className="involved-link">
+                <a href={PHILOSOPHY_PATH} className="involved-link">
                   Read the full philosophy
                   <ArrowUpRight aria-hidden="true" />
                 </a>
