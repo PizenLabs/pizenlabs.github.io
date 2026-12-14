@@ -14,15 +14,15 @@ const ARTICLE_ROUTE = new RegExp(`^${ARTICLES_PATH}/([^/]+)$`);
 function NotFound() {
   return (
     <PageShell>
-      <div className="container-x flex min-h-[70vh] flex-col items-center justify-center py-32 text-center">
-        <p className="label mb-6 text-forest-300">404 / Not found</p>
-        <h1 className="font-sans text-3xl font-medium tracking-tight text-bone-50 sm:text-[2.5rem]">
-          This path is not part of the system.
+      <div className="shell notfound">
+        <p className="kicker">404 / Not found</p>
+        <h1 className="notfound-title">
+          This path is not part of the <em>system.</em>
         </h1>
-        <p className="mt-5 max-w-md text-pretty leading-relaxed text-bone-400">
+        <p className="notfound-text">
           The page you asked for does not exist — or it never did.
         </p>
-        <a href="/" className="btn btn-primary mt-10">
+        <a href="/" className="text-link text-link--up">
           Return to PizenLabs
         </a>
       </div>
