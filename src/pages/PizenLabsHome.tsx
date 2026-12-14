@@ -341,7 +341,7 @@ export default function PizenLabsHome() {
                     className="text-link text-link--up project-link"
                   >
                     {project.slug === 'ohgo'
-                      ? 'Visit OHGO'
+                      ? 'Visit ohgo'
                       : `Read ${project.name} on GitHub`}
                     <ArrowUpRight aria-hidden="true" />
                   </a>
