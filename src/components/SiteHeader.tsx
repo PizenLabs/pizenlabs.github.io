@@ -5,6 +5,7 @@ import {
   CHAPTERS,
   CONTACT_EMAIL,
   GITHUB_URL,
+  PHILOSOPHY_PATH,
 } from '@/lib/content';
 import { useActiveChapter } from '@/lib/useActiveChapter';
 import { usePath } from '@/lib/router';
@@ -78,9 +79,11 @@ export default function SiteHeader() {
 
   const runningLabel = isHome
     ? activeChapter.label
-    : path === ARTICLES_PATH
-      ? 'Field notes'
-      : 'Field notes / Article';
+    : path === PHILOSOPHY_PATH
+      ? 'Philosophy / Full document'
+      : path === ARTICLES_PATH
+        ? 'Field notes'
+        : 'Field notes / Article';
 
   return (
     <>
@@ -144,6 +147,9 @@ export default function SiteHeader() {
               </div>
             </nav>
             <div className="contents-utility">
+              <a href={PHILOSOPHY_PATH} onClick={() => setOpen(false)}>
+                Full philosophy
+              </a>
               <a href={ARTICLES_PATH} onClick={() => setOpen(false)}>
                 Field notes
               </a>

@@ -343,5 +343,5 @@ export const FOUNDER_GITHUB_URL = 'https://github.com/anxng';
 /** Direct line to the lab. Rendered as a mailto: and a copy control. */
 export const CONTACT_EMAIL = 'contact@pizenlabs.dev';
 
-/** Full philosophy document, served from public/. */
-export const PHILOSOPHY_DOC = '/philosophy.md';
+/** Full philosophy document, rendered by src/pages/Philosophy.tsx. */
+export const PHILOSOPHY_PATH = '/philosophy';

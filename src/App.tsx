@@ -2,10 +2,11 @@ import { useEffect } from 'react';
 import { usePath } from '@/lib/router';
 import { useReveal } from '@/lib/useReveal';
 import { useScrollProgress } from '@/lib/useScrollProgress';
-import { ARTICLES, ARTICLES_PATH } from '@/lib/content';
+import { ARTICLES, ARTICLES_PATH, PHILOSOPHY_PATH } from '@/lib/content';
 import PageShell from '@/components/PageShell';
 import Article from '@/pages/Article';
 import Articles from '@/pages/Articles';
+import Philosophy from '@/pages/Philosophy';
 import PizenLabsHome from '@/pages/PizenLabsHome';
 
 /** /articles/<slug>. Anything else under /articles is the index or a 404. */
@@ -48,6 +49,7 @@ function App() {
   }, [path]);
 
   if (path === '/') return <PizenLabsHome />;
+  if (path === PHILOSOPHY_PATH) return <Philosophy />;
   if (path === ARTICLES_PATH) return <Articles />;
 
   const match = ARTICLE_ROUTE.exec(path);

@@ -5,12 +5,9 @@ import {
   BLUESKY_URL,
   CHAPTERS,
   CONTACT_EMAIL,
-  FOUNDER_GITHUB_HANDLE,
-  FOUNDER_GITHUB_URL,
-  FOUNDER_NAME,
   GITHUB_URL,
   LINKEDIN_URL,
-  PHILOSOPHY_DOC,
+  PHILOSOPHY_PATH,
   PROJECTS,
 } from '@/lib/content';
 import BrandMark from '@/components/BrandMark';
@@ -36,17 +33,6 @@ export default function SiteFooter() {
             <p className="footer-statement">
               An independent open-source engineering laboratory. Technology
               should increase human capability without removing human agency.
-            </p>
-            <p className="footer-founder">
-              Founder:{' '}
-              <a
-                href={FOUNDER_GITHUB_URL}
-                target="_blank"
-                rel="noreferrer noopener"
-              >
-                {FOUNDER_NAME}
-              </a>{' '}
-              <span className="mono-meta">({FOUNDER_GITHUB_HANDLE})</span>
             </p>
           </div>
 
@@ -132,9 +118,8 @@ export default function SiteFooter() {
                 </a>
               </li>
               <li>
-                <a href={PHILOSOPHY_DOC} className="footer-link">
+                <a href={PHILOSOPHY_PATH} className="footer-link">
                   Full philosophy
-                  <ArrowUpRight aria-hidden="true" />
                 </a>
               </li>
             </ul>

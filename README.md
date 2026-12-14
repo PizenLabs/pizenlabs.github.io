@@ -40,7 +40,7 @@ conventional product landing page:
 
 ```
 src/
-  pages/                  PizenLabsHome, Articles, Article — route bodies
+  pages/                  PizenLabsHome, Philosophy, Articles, Article — route bodies
   components/
     PageShell.tsx         frame: skip link, ground, progress line, header, footer
     SiteHeader.tsx        masthead, running chapter, contents panel, chapter rail
@@ -51,12 +51,14 @@ src/
     ProjectGlyph.tsx      one diagram per project
     BrandMark.tsx         inline theme-aware mark
     ArticleCard.tsx       editorial row on /articles
-    ArticleBody.tsx       safe inline formatter for article blocks
+    ArticleBody.tsx       block renderer for article bodies
+    InlineText.tsx        shared inline strong/emphasis/code/link renderer
     CopyEmail.tsx         clipboard action with mailto fallback
     ThemeToggle.tsx       light/dark switch
     LabClock.tsx          UTC lab time in the footer
   lib/
     content.ts            all copy, links, projects, principles, chapters, posts
+    philosophy.ts         the full philosophy document as structured sections
     icons.ts              single icon import surface + brand marks
     router.ts             pathname → route, kept in sync with History
     useActiveChapter.ts   scrollspy for the home chapters
@@ -68,12 +70,11 @@ src/
   index.css               tokens, components, motion rules
   styles/fonts.css        @font-face declarations for self-hosted fonts
 public/
-  philosophy.md           full philosophy document (linked from the home page)
   fonts/                  Instrument Serif, Inter, JetBrains Mono (latin subsets)
 ```
 
-All copy lives in `src/lib/content.ts`; wording changes never require touching
-markup or styles.
+All copy lives in `src/lib/content.ts` and `src/lib/philosophy.ts`; wording
+changes never require touching markup or styles.
 
 ## Themes and motion
 
