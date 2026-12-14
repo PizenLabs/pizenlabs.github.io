@@ -17,7 +17,7 @@ export type Project = {
 export const PROJECTS: Project[] = [
   {
     slug: 'ohgo',
-    name: 'OHGO',
+    name: 'ohgo',
     href: 'https://ohgo.pizenlabs.dev/',
     display: 'ohgo.pizenlabs.dev',
     kind: 'Agent runtime',
@@ -261,7 +261,7 @@ export const ARTICLES: Article[] = [
       {
         type: 'list',
         items: [
-          '**OHGO** — a human-controlled agent runtime. Useful autonomy with transparency, appropriate safety, and meaningful human control. [Open it](https://ohgo.pizenlabs.dev/)',
+          '**ohgo** — a human-controlled agent runtime. Useful autonomy with transparency, appropriate safety, and meaningful human control. [Open it](https://ohgo.pizenlabs.dev/)',
           '**gry** — symbol-centric codebase intelligence and structural understanding. [Read the source](https://github.com/PizenLabs/gry)',
           '**lynx** — focused code and repository discovery for AI-native developer tooling. [Read the source](https://github.com/PizenLabs/lynx)',
         ],
