@@ -1,364 +1,575 @@
-import { ArrowRight, ArrowUpRight, Blocks, Bluesky, Eye, GitBranch, Linkedin, Mail, Terminal } from '@/lib/icons';
-import { ARTICLES, ARTICLES_PATH, BLUESKY_HANDLE, BLUESKY_URL, CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL, PRINCIPLES } from '@/lib/content';
-import ArticleCard from '@/components/ArticleCard';
+import { ArrowDown, ArrowUpRight } from '@/lib/icons';
+import {
+  ARTICLES,
+  ARTICLES_PATH,
+  BLUESKY_HANDLE,
+  BLUESKY_URL,
+  CHALLENGES,
+  CONTACT_EMAIL,
+  DATE_FORMAT,
+  FOCUS_AREAS,
+  FOUNDER_GITHUB_HANDLE,
+  FOUNDER_GITHUB_URL,
+  FOUNDER_NAME,
+  GITHUB_URL,
+  LINKEDIN_URL,
+  PHILOSOPHY_DOC,
+  PRINCIPLES,
+  PROJECTS,
+  readingMinutes,
+} from '@/lib/content';
+import ChallengeCurve from '@/components/ChallengeCurve';
 import CopyEmail from '@/components/CopyEmail';
 import PageShell from '@/components/PageShell';
-import ProjectCarousel from '@/components/ProjectCarousel';
-import GlobeRocket from '@/components/GlobeRocket';
-import SectionLabel from '@/components/SectionLabel';
+import PrincipleGlyph from '@/components/PrincipleGlyph';
+import ProjectGlyph from '@/components/ProjectGlyph';
+import SystemField from '@/components/SystemField';
 
-const PRINCIPLE_ICONS = {
-  eye: Eye,
-  terminal: Terminal,
-  branch: GitBranch,
-  arrow: ArrowUpRight,
-} as const;
-
-
-/** Newest first, capped: the home page shows a teaser, not the whole archive. */
+/** Newest first; the home page shows a teaser, not the whole archive. */
 const RECENT = [...ARTICLES]
   .sort((a, b) => b.published.localeCompare(a.published))
   .slice(0, 2);
 
-/** Hero headline, split so each line can be masked and revealed on a stagger. */
-const HEADLINE = [
-  { text: 'Tools for clearer', accent: false },
-  { text: 'human-computer', accent: false },
-  { text: 'collaboration.', accent: true },
-] as const;
-
-/** Lab ledger: the dossier strip under the hero. Not marketing stats — the
-    lab's current state, stated plainly. */
-const LEDGER = [
-  { k: 'Systems in flight', v: '03' },
-  { k: 'Operating principles', v: '04' },
-  { k: 'Source readable', v: '100%' },
-] as const;
+function ChapterHead({
+  num,
+  label,
+  meta,
+}: {
+  num: string;
+  label: string;
+  meta?: string;
+}) {
+  return (
+    <div className="chapter-head">
+      <span className="chapter-num">{num}</span>
+      <span>{label}</span>
+      <span className="chapter-rule" aria-hidden="true" />
+      {meta && <span className="chapter-meta">{meta}</span>}
+    </div>
+  );
+}
 
 export default function PizenLabsHome() {
   return (
     <PageShell>
-      {/* ── 01 / HERO ───────────────────────────────────────────────────── */}
-      {/* The hero is the whole first screen. Nothing below it is in view:
-          the sub-projects, the philosophy, the articles and the footer all
-          arrive on the scroll, which is what makes the page read as a
-          landing page rather than as a document.
-
-          The composition is deliberately off-centre. A narrow rail carries
-          the page's index down the left margin, the copy sits against it,
-          and the dial rail carries the current projects on the right, so the
-          hero reads as a spread rather than a centred template.
-
-          Everything is sized in `vh` as well as `vw`, because the hero has
-          to fit the screen it is on: a tall window gets a larger medallion,
-          a short laptop gets a smaller one, and neither pushes the copy off
-          the bottom. */}
-      <section className="hero relative flex min-h-[100svh] flex-col justify-center pb-[clamp(0.75rem,2.5vh,1.75rem)] pt-[calc(var(--header-h)+clamp(0.75rem,2.5vh,2rem))]">
-        <div className="container-x">
-          <div className="grid items-center gap-x-12 gap-y-7 sm:gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:gap-x-14 xl:grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,0.92fr)]">
-            {/* The index rail — the page's spine, out in the margin. */}
-            <div className="hidden xl:flex xl:flex-col xl:items-center" aria-hidden="true">
-              <span className="index-rail-label label text-bone-500">01 / Index</span>
-              <span className="index-rail mt-5" />
-            </div>
-
-            {/* Copy */}
-            <div className="self-center xl:col-start-2">
-              <p
-                className="reveal flex items-center gap-2.5"
-                style={{ ['--reveal-i' as string]: 0 }}
-              >
-                <span className="signal-dot" aria-hidden="true" />
-                <span className="label text-forest-300">Open source laboratory</span>
-              </p>
-
-              <h1 className="display mt-6 text-bone-50">
-                {HEADLINE.map((line, i) => (
-                  <span key={line.text} className="line-mask" style={{ ['--reveal-i' as string]: i + 1 }}>
-                    <span className={line.accent ? 'text-forest-300' : undefined}>
-                      {line.text}
-                      {/* A caret in the terminal's language: a rule, not a
-                          block, so the page keeps its smooth edges. */}
-                      {line.accent && <span className="caret-bar" aria-hidden="true" />}
-                    </span>
-                  </span>
-                ))}
-              </h1>
-
-              {/* Transform-only entrance: see .reveal-shift in index.css. */}
-              <p
-                className="lede reveal-shift mt-7"
-                style={{ ['--reveal-i' as string]: 4 }}
-              >
-                PizenLabs is a small, independent laboratory building open-source
-                technology with a point of view. We explore the idea first, then
-                build the system that embodies it — and publish the whole thing
-                so you can check our work.
-              </p>
-
-              <div
-                className="reveal mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
-                style={{ ['--reveal-i' as string]: 5 }}
-              >
-                <a
-                  href={GITHUB_URL}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="btn btn-primary w-full sm:w-auto"
-                >
-                  Read the source
-                  <ArrowUpRight className="btn-arrow h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-                <a href="#work" className="btn btn-ghost w-full sm:w-auto">
-                  See the work
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
-
-              <p
-                className="reveal mt-6 hidden font-mono text-[0.75rem] tracking-wide text-bone-500 sm:block"
-                style={{ ['--reveal-i' as string]: 6 }}
-              >
-                Prefer words?{' '}
-                <a
-                  href={`mailto:${CONTACT_EMAIL}`}
-                  className="link-underline text-bone-300 hover:text-forest-200"
-                >
-                  {CONTACT_EMAIL}
-                </a>
-              </p>
-            </div>
-
-            {/* The globe: a rotating planet with a rocket in orbit. */}
-            <div className="reveal self-center xl:col-start-3" style={{ ['--reveal-i' as string]: 2 }}>
-              <GlobeRocket />
-            </div>
+      {/* ── 00 / COVER ──────────────────────────────────────────────────── */}
+      <section id="cover" className="cover">
+        <div className="shell cover-shell">
+          <div className="cover-top">
+            <p className="kicker">
+              <span className="status-dot" aria-hidden="true" />
+              Independent open-source engineering laboratory
+            </p>
+            <span className="cover-top-meta">pizenlabs.dev</span>
           </div>
 
-          {/* The foot of the hero: the ledger, and the invitation to keep
-              going. Both sit on one line so the hero still ends inside the
-              screen. */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-ink-500/40 pt-5 sm:mt-10">
-            <dl className="hidden flex-wrap items-center gap-x-6 gap-y-2 sm:flex">
-              {LEDGER.map((row) => (
-                <div key={row.k} className="flex items-baseline gap-2">
-                  <dt className="label text-bone-500">{row.k}</dt>
-                  <dd className="font-mono text-[0.75rem] tabular-nums text-bone-300">{row.v}</dd>
+          <div className="cover-grid">
+            <div className="cover-copy">
+              <h1 className="cover-title">
+                <span className="title-line reveal-shift" style={{ ['--reveal-i' as string]: 1 }}>
+                  Technology should
+                </span>
+                <span className="title-line reveal-shift" style={{ ['--reveal-i' as string]: 2 }}>
+                  increase <em>human</em>
+                </span>
+                <span className="title-line reveal-shift" style={{ ['--reveal-i' as string]: 3 }}>
+                  capability without
+                </span>
+                <span className="title-line reveal-shift" style={{ ['--reveal-i' as string]: 4 }}>
+                  removing <em>agency.</em>
+                </span>
+              </h1>
+
+              <div className="cover-lede-row">
+                <p className="cover-lede reveal-shift" style={{ ['--reveal-i' as string]: 5 }}>
+                  We build technology that helps people understand more, think
+                  further, and accomplish more — without making them dependent on
+                  systems they cannot understand or control.
+                </p>
+                <div className="cover-actions reveal-shift" style={{ ['--reveal-i' as string]: 6 }}>
+                  <a href="#challenge" className="text-link">
+                    Enter the lab
+                    <ArrowDown aria-hidden="true" />
+                  </a>
+                  <a
+                    href={GITHUB_URL}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="text-link text-link--up"
+                  >
+                    Read the source
+                    <ArrowUpRight aria-hidden="true" />
+                  </a>
                 </div>
-              ))}
-            </dl>
-            <a
-              href="#philosophy"
-              className="link-underline group flex items-center gap-2 label text-bone-500 hover:text-bone-200"
-            >
-              Scroll for the rest
-              <ArrowRight
-                className="h-3 w-3 rotate-90 transition-transform duration-300 group-hover:translate-y-1"
-                aria-hidden="true"
-              />
-            </a>
+              </div>
+            </div>
+
+            <figure className="cover-figure reveal" style={{ ['--reveal-i' as string]: 2 }}>
+              <SystemField />
+              <figcaption className="figure-caption">
+                <span className="figure-caption-tag">Fig. 00</span>
+                <span>
+                  Capability network — every connection stays visible; the centre
+                  stays open.
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div className="cover-bottom">
+            <span>Human capability is the purpose.</span>
+            <span>Technology is the means.</span>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 01 / THE CHALLENGE ──────────────────────────────────────────── */}
+      <section id="challenge" className="chapter band">
+        <div className="shell">
+          <ChapterHead num="01" label="The challenge" meta="Why we care" />
+
+          <div className="challenge-grid">
+            <div className="challenge-copy">
+              <h2 className="section-title reveal">
+                Capability is growing.
+                <br />
+                <em>Understanding is not.</em>
+              </h2>
+              <p className="section-lede reveal" style={{ ['--reveal-i' as string]: 1 }}>
+                As software becomes increasingly complex and artificial
+                intelligence advances, systems can do more — but greater
+                capability does not automatically translate into better outcomes
+                for people.
+              </p>
+            </div>
+
+            <figure className="challenge-figure reveal" style={{ ['--reveal-i' as string]: 1 }}>
+              <ChallengeCurve />
+              <figcaption className="figure-caption">
+                <span className="figure-caption-tag">Fig. 01</span>
+                <span>
+                  A conceptual map, not a measurement. Capability compounds;
+                  understanding must keep pace.
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <ol className="tensions">
+            {CHALLENGES.map((challenge, index) => (
+              <li
+                key={challenge.index}
+                className="tension reveal"
+                style={{ ['--reveal-i' as string]: index }}
+              >
+                <span className="tension-index">{challenge.index}</span>
+                <div>
+                  <p className="tension-statement">{challenge.statement}</p>
+                  <p className="tension-detail">{challenge.detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <div className="challenge-close">
+            <p className="challenge-close-lead reveal">
+              The answer is not to reject progress. It is to insist that progress{' '}
+              <em>genuinely benefits people.</em>
+            </p>
+            <p className="challenge-close-note reveal">
+              This is the question behind everything we build. Greater capability
+              should expand human judgment, not quietly replace it.
+            </p>
           </div>
         </div>
       </section>
 
       {/* ── 02 / PHILOSOPHY ─────────────────────────────────────────────── */}
-      <section id="philosophy" className="rule-t">
-        <div className="container-x section-y">
-          <SectionLabel index="02" title="Philosophy" className="mb-12 sm:mb-16" />
+      <section id="philosophy" className="chapter">
+        <div className="shell">
+          <ChapterHead num="02" label="Philosophy" meta="What we believe" />
 
-          <div className="grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
-            <div>
-              <h2
-                className="headline-2 reveal text-bone-50"
-                style={{ ['--reveal-i' as string]: 1 }}
-              >
-                Technology should increase human capability{' '}
-                <span className="text-bone-400">without</span> removing human
-                agency.
-              </h2>
-              {/* The test — the lab's one-line constitution, set apart so it
-                  reads as a rule rather than another paragraph. */}
-              <figure
-                className="reveal mt-10 border-l-2 border-forest-400/60 pl-6"
-                style={{ ['--reveal-i' as string]: 2 }}
-              >
-                <blockquote className="font-mono text-[0.8125rem] leading-relaxed text-bone-200">
-                  “Does this make the work more legible — or does it just move
-                  the decision somewhere less visible?”
-                </blockquote>
-                <figcaption className="label mt-3 text-bone-500">
-                  The test we apply to every project
-                </figcaption>
-              </figure>
-            </div>
-
-            <div
-              className="reveal space-y-6 border-l border-ink-400/60 pl-6 lg:pl-7"
-              style={{ ['--reveal-i' as string]: 2 }}
-            >
-              <p className="text-pretty leading-relaxed text-bone-300">
-                We build systems that make complexity legible — not systems that
-                decide for you. The human stays the source of truth; the machine is
-                an assistant, never an authority.
-              </p>
-              <p className="text-pretty leading-relaxed text-bone-400">
-                The work is open source because understanding is part of the
-                product. You should be able to read exactly what runs.
-              </p>
-              <p className="font-mono text-[0.75rem] leading-relaxed text-bone-500">
-                → Method: read the idea, build the system, publish everything.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 03 / SUB-PROJECTS ───────────────────────────────────────────── */}
-      {/* The catalogue as a three-card carousel: one project in focus, its
-          neighbours held at the edges. Nothing moves until the visitor
-          presses an arrow, a dot, or swipes. It is below the fold on
-          purpose — the hero is the shop window, and this is the catalogue. */}
-      <section id="work" className="rule-t">
-        <div className="container-x section-y">
-          <SectionLabel index="03" title="Sub-projects" className="mb-12 sm:mb-16" />
-
-          <div className="reveal mb-8 flex flex-col gap-4 sm:mb-9 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="font-sans text-2xl font-medium tracking-tight text-bone-50 sm:text-3xl">
-              What the lab is building
+          <div className="philosophy-intro">
+            <h2 className="section-title reveal">
+              A philosophy is only real
+              <br />
+              if it changes <em>decisions.</em>
             </h2>
-            <p className="font-mono text-[0.75rem] tracking-wide text-bone-400 sm:text-right">
-              Every project is readable, and every project is forkable.
+            <p className="section-lede reveal" style={{ ['--reveal-i' as string]: 1 }}>
+              Five engineering principles guide what we build — and what we choose
+              not to build. They are a framework for judgment, not a rigid
+              checklist.
             </p>
           </div>
 
-          <div className="reveal" style={{ ['--reveal-i' as string]: 1 }}>
-            <ProjectCarousel />
-          </div>
-        </div>
-      </section>
-
-      {/* ── 04 / OPEN SOURCE ────────────────────────────────────────────── */}
-      <section id="principles" className="rule-t">
-        <div className="container-x section-y">
-          <SectionLabel index="04" title="Open source" className="mb-12 sm:mb-16" />
-
-          <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-            {PRINCIPLES.map((item, i) => {
-              const Icon = PRINCIPLE_ICONS[item.icon];
-              return (
-                <div
-                  key={item.index}
-                  className="reveal pt-6"
-                  style={{ ['--reveal-i' as string]: i }}
-                >
-                  {/* Rule that draws itself in on reveal. */}
-                  <span className="rule-grow block" aria-hidden="true" />
-                  <div className="mt-5 flex items-center justify-between">
-                    <Icon className="h-4 w-4 text-forest-300" aria-hidden="true" />
-                    <span className="label text-bone-500">{item.index}</span>
-                  </div>
-                  <h3 className="mt-5 font-sans text-lg font-medium tracking-tight text-bone-50">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-pretty text-sm leading-relaxed text-bone-400">
-                    {item.body}
-                  </p>
+          <div className="principles">
+            {PRINCIPLES.map((principle, index) => (
+              <article
+                key={principle.index}
+                className="principle-row reveal"
+                style={{ ['--reveal-i' as string]: index }}
+              >
+                <div className="principle-marker">
+                  <span className="principle-index">{principle.index}</span>
+                  <PrincipleGlyph kind={principle.glyph} />
                 </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── 05 / ARTICLES ───────────────────────────────────────────────── */}
-      <section id="articles" className="rule-t">
-        <div className="container-x section-y">
-          <SectionLabel index="05" title="Articles" className="mb-12 sm:mb-16" />
-
-          <div className="reveal mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="font-sans text-2xl font-medium tracking-tight text-bone-50 sm:text-3xl">
-              Notes from the lab
-            </h2>
-            <a
-              href={ARTICLES_PATH}
-              className="btn btn-ghost h-9 self-start !px-3.5 sm:self-auto"
-            >
-              All articles
-              <ArrowRight className="btn-arrow h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
-
-          <div className="space-y-5 sm:space-y-6">
-            {RECENT.map((article, i) => (
-              <ArticleCard key={article.slug} article={article} index={i} />
+                <div className="principle-head">
+                  <h3 className="principle-title">
+                    {principle.lead} <em>{principle.tail}</em>
+                  </h3>
+                  <p className="principle-statement">{principle.statement}</p>
+                </div>
+                <div className="principle-body">
+                  <p className="principle-detail">{principle.detail}</p>
+                  <blockquote className="principle-note">{principle.note}</blockquote>
+                </div>
+              </article>
             ))}
           </div>
+
+          <div className="principles-foot">
+            <p className="mono-meta">Full document · Version 1.0</p>
+            <a href={PHILOSOPHY_DOC} className="text-link text-link--up">
+              Read the full philosophy
+              <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </section>
 
-      {/* ── 06 / CONTACT ────────────────────────────────────────────────── */}
-      <section id="contact" className="rule-t">
-        <div className="container-x section-y !pb-24 sm:!pb-28">
-          <SectionLabel index="06" title="Contact" className="mb-12 sm:mb-14" />
-          <div className="panel spotlight reveal flex flex-col items-start gap-10 !rounded-2xl px-7 py-10 sm:px-12 sm:py-14 lg:flex-row lg:items-center lg:justify-between lg:gap-14">
-            <div className="max-w-2xl">
-              <p className="label mb-5 text-forest-300">No black boxes — no closed doors</p>
-              <h2 className="font-sans text-2xl font-medium leading-tight tracking-tight text-bone-50 sm:text-[2rem]">
-                Everything we publish is meant to be read, run, and improved by
-                someone else. Start with a message.
-              </h2>
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                className="contact-mail mt-7"
+      {/* ── 03 / DIRECTION ──────────────────────────────────────────────── */}
+      <section id="direction" className="chapter">
+        <div className="shell">
+          <ChapterHead num="03" label="Direction" meta="Current focus" />
+
+          <div className="direction-head">
+            <h2 className="section-title reveal">
+              What we are <em>exploring.</em>
+            </h2>
+            <p className="section-lede reveal" style={{ ['--reveal-i' as string]: 1 }}>
+              Our interests will evolve as technology and real needs change.
+              Today, our work centres on three interconnected areas.
+            </p>
+          </div>
+
+          <div className="focus-list">
+            {FOCUS_AREAS.map((area, index) => (
+              <article
+                key={area.index}
+                className="focus-row reveal"
+                style={{ ['--reveal-i' as string]: index }}
               >
+                <span className="focus-index">{area.index}</span>
+                <div className="focus-title-wrap">
+                  <h3 className="focus-title">{area.title}</h3>
+                </div>
+                <div>
+                  <p className="focus-description">{area.description}</p>
+                  <ul className="focus-notes" aria-label="Themes">
+                    {area.notes.map((note) => (
+                      <li key={note} className="focus-note">
+                        {note}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <aside className="direction-note reveal">
+            <p className="direction-note-lead">
+              These are areas of focus, not permanent limits on what PizenLabs may
+              explore.
+            </p>
+            <p className="direction-note-body">
+              We do not aim to build the largest ecosystem, the most complicated
+              platform, or the greatest number of products. We aim to build things
+              that matter and build them well.
+            </p>
+          </aside>
+        </div>
+      </section>
+
+      {/* ── 04 / WORK ───────────────────────────────────────────────────── */}
+      <section id="work" className="chapter">
+        <div className="shell">
+          <ChapterHead num="04" label="Work" meta="Current projects" />
+
+          <div className="work-head">
+            <h2 className="section-title reveal">
+              Built with purpose.
+              <br />
+              <em>Open to inspection.</em>
+            </h2>
+            <p className="section-lede reveal" style={{ ['--reveal-i' as string]: 1 }}>
+              Each project is actual engineering work — a piece of the philosophy
+              made runnable. All of it is open to be read, questioned, and
+              improved.
+            </p>
+          </div>
+
+          <div className="projects">
+            {PROJECTS.map((project, index) => (
+              <article
+                key={project.slug}
+                className={`project project--${project.slug} reveal`}
+                style={{ ['--reveal-i' as string]: index }}
+              >
+                <div className="project-aside">
+                  <div className="project-glyph">
+                    <ProjectGlyph kind={project.slug} />
+                  </div>
+                  <span className="project-index">
+                    {String(index + 1).padStart(2, '0')} /{' '}
+                    {String(PROJECTS.length).padStart(2, '0')}
+                  </span>
+                </div>
+                <div className="project-main">
+                  <div className="project-meta">
+                    <span className="project-kind">{project.kind}</span>
+                    <span className="project-divider" aria-hidden="true" />
+                    <span>{project.display}</span>
+                  </div>
+                  <h3 className="project-name">{project.name}</h3>
+                  <p className="project-tagline">{project.tagline}</p>
+                  <p className="project-summary">{project.summary}</p>
+                  <a
+                    href={project.href}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="text-link text-link--up project-link"
+                  >
+                    {project.slug === 'ohgo'
+                      ? 'Visit OHGO'
+                      : `Read ${project.name} on GitHub`}
+                    <ArrowUpRight aria-hidden="true" />
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="work-foot">
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="text-link text-link--up"
+            >
+              All repositories on GitHub
+              <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 05 / PEOPLE ─────────────────────────────────────────────────── */}
+      <section id="people" className="chapter">
+        <div className="shell">
+          <ChapterHead num="05" label="People" meta="Founder-led" />
+
+          <div className="people-grid">
+            <div className="people-plate reveal">
+              <svg
+                viewBox="0 0 200 200"
+                className="people-monogram-ring"
+                fill="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <circle
+                  cx="100"
+                  cy="100"
+                  r="78"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                  strokeDasharray="3 7"
+                />
+                <path
+                  d="M100 22A78 78 0 0 1 178 100"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                />
+                <path
+                  d="M100 178A78 78 0 0 1 22 100"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                  opacity="0.5"
+                />
+              </svg>
+              <span className="people-initials" aria-hidden="true">
+                AN
+              </span>
+              <div className="people-plate-meta">
+                <span>Founder</span>
+                <span>PizenLabs</span>
+              </div>
+            </div>
+
+            <div className="people-copy reveal" style={{ ['--reveal-i' as string]: 1 }}>
+              <p className="kicker">Founder-led · Independent</p>
+              <h2 className="section-title people-name">
+                {FOUNDER_NAME}
+                <span className="people-handle">@{FOUNDER_GITHUB_HANDLE}</span>
+              </h2>
+              <p className="people-bio">
+                PizenLabs is currently founder-led. It is built around curiosity,
+                independent thinking, and a commitment to thoughtful engineering —
+                a belief that meaningful engineering does not require a large
+                organization.
+              </p>
+              <p className="people-bio people-bio--muted">
+                As the lab grows, it will be shaped around shared principles,
+                complementary capabilities, and a genuine commitment to the work,
+                not organizational size.
+              </p>
+              <a
+                href={FOUNDER_GITHUB_URL}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="text-link text-link--up"
+              >
+                github.com/{FOUNDER_GITHUB_HANDLE}
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            </div>
+
+            <aside className="people-future reveal" style={{ ['--reveal-i' as string]: 2 }}>
+              <p className="kicker">The lab grows</p>
+              <p className="people-future-text">
+                We welcome collaboration with people who care about understanding
+                problems, questioning assumptions, building reliable systems, and
+                sharing knowledge.
+              </p>
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="text-link text-link--up"
+              >
+                Work in the open
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 06 / GET INVOLVED ───────────────────────────────────────────── */}
+      <section id="involved" className="chapter">
+        <div className="shell">
+          <ChapterHead num="06" label="Get involved" meta="Build in the open" />
+
+          <div className="involved-grid">
+            <div className="involved-copy reveal">
+              <h2 className="involved-title">
+                Build in <em>the open.</em>
+              </h2>
+              <p className="involved-lede">
+                Explore the source code, contribute, discuss architecture, or
+                collaborate. Understanding and sharing knowledge are part of the
+                product.
+              </p>
+              <blockquote className="involved-quote">
+                Open source is more than a distribution model. It is an invitation
+                to inspect how a system works, question its assumptions, and
+                improve it.
+              </blockquote>
+            </div>
+
+            <div className="involved-panel reveal" style={{ ['--reveal-i' as string]: 1 }}>
+              <p className="involved-label">Direct line to the lab</p>
+              <a href={`mailto:${CONTACT_EMAIL}`} className="email-link">
                 {CONTACT_EMAIL}
               </a>
-              <p className="mt-4 font-mono text-[0.75rem] leading-relaxed text-bone-500">
-                Small and considered messages welcome — issues and patches too.
-              </p>
-              <div className="mt-5">
+              <div className="involved-copy-row">
                 <CopyEmail email={CONTACT_EMAIL} />
+                <p className="mono-meta">
+                  Small and considered messages welcome — issues and patches too.
+                </p>
               </div>
-              <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[0.75rem] tracking-wide text-bone-500">
+              <div className="involved-links">
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="involved-link"
+                >
+                  Explore the repositories
+                  <ArrowUpRight aria-hidden="true" />
+                </a>
                 <a
                   href={BLUESKY_URL}
                   target="_blank"
                   rel="noreferrer noopener me"
-                  className="link-underline inline-flex items-center gap-1.5 text-bone-300 hover:text-forest-200"
+                  className="involved-link"
                 >
-                  <Bluesky className="h-3.5 w-3.5" aria-hidden="true" />
-                  {BLUESKY_HANDLE}
+                  Follow {BLUESKY_HANDLE}
+                  <ArrowUpRight aria-hidden="true" />
                 </a>
                 <a
                   href={LINKEDIN_URL}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="link-underline inline-flex items-center gap-1.5 text-bone-300 hover:text-forest-200"
+                  className="involved-link"
                 >
-                  <Linkedin className="h-3.5 w-3.5" aria-hidden="true" />
-                  LinkedIn
+                  Connect on LinkedIn
+                  <ArrowUpRight aria-hidden="true" />
                 </a>
-              </p>
+                <a href={PHILOSOPHY_DOC} className="involved-link">
+                  Read the full philosophy
+                  <ArrowUpRight aria-hidden="true" />
+                </a>
+              </div>
             </div>
-            <div className="flex w-full flex-col gap-3 sm:w-auto sm:min-w-60">
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                className="btn btn-primary w-full shrink-0 sm:w-auto"
-              >
-                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                Write to the lab
-              </a>
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="btn btn-ghost w-full shrink-0 sm:w-auto"
-              >
-                <Blocks className="h-3.5 w-3.5" aria-hidden="true" />
-                Browse the repositories
-                <ArrowUpRight className="btn-arrow h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ── APPENDIX / FIELD NOTES ──────────────────────────────────────── */}
+      <section id="notes" className="notes">
+        <div className="shell notes-grid">
+          <div className="notes-intro reveal">
+            <p className="kicker">Appendix / Field notes</p>
+            <h2 className="notes-title">
+              Reasoning,
+              <br />
+              <em>written down.</em>
+            </h2>
+            <p className="notes-desc">
+              What we tried, what broke, and what we would do differently. Every
+              note is open to correction.
+            </p>
+          </div>
+
+          <div className="reveal" style={{ ['--reveal-i' as string]: 1 }}>
+            <div className="notes-list">
+              {RECENT.map((article) => (
+                <a
+                  key={article.slug}
+                  href={`${ARTICLES_PATH}/${article.slug}`}
+                  className="note-row"
+                >
+                  <div>
+                    <div className="note-meta">
+                      <span>{article.category}</span>
+                      <time dateTime={article.published}>
+                        {DATE_FORMAT.format(new Date(article.published))}
+                      </time>
+                      <span>{readingMinutes(article)} min read</span>
+                    </div>
+                    <h3 className="note-title">{article.title}</h3>
+                    <p className="note-standfirst">{article.standfirst}</p>
+                  </div>
+                  <ArrowUpRight className="note-arrow" aria-hidden="true" />
+                </a>
+              ))}
             </div>
+            <a href={ARTICLES_PATH} className="text-link notes-more">
+              All field notes
+              <ArrowUpRight aria-hidden="true" />
+            </a>
           </div>
         </div>
       </section>
