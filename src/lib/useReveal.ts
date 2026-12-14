@@ -27,12 +27,12 @@ import { useMotion } from '@/lib/useMotion';
  */
 
 /**
- * `.line-mask` and `.reveal-shift` are observed alongside `.reveal`. Neither
- * fades from opacity 0: a clipped mask and a transform both leave the element
- * painted, so the page's Largest Contentful Paint candidate is reportable from
- * first paint instead of only once an animation has finished.
+ * `.reveal-shift` is observed alongside `.reveal`. It does not fade from
+ * opacity 0: a transform leaves the element painted, so the cover statement
+ * stays reportable as the Largest Contentful Paint candidate from first paint
+ * instead of only once an animation has finished.
  */
-const REVEAL_SELECTOR = '.reveal, .reveal-shift, .line-mask';
+const REVEAL_SELECTOR = '.reveal, .reveal-shift';
 
 function inViewport(el: HTMLElement, slack = 64): boolean {
   const rect = el.getBoundingClientRect();
